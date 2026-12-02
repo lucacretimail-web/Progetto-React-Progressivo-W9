@@ -9,12 +9,12 @@ function App() {
   return (
     <>
       <Nav />
-      <Welcome />
-      <main>
-        <Container className="mb-4">
+      <Container className="mb-4">
+        <Welcome />
+        <main>
           <Books />
-        </Container>
-      </main>
+        </main>
+      </Container>
       <Footer />
     </>
   )
