@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, ButtonGroup, Card, Col, Form, Row } from 'react-bootstrap'
 import books from '../data/fantasy.json'
+import Comments from './Comments.jsx'
 
 // Ordinamenti: etichetta del bottone e confronto fra due libri
 const SORTS = {
@@ -20,6 +21,7 @@ function Books() {
   const [query, setQuery] = useState('')
   const [maxPrice, setMaxPrice] = useState(Infinity)
   const [sortKey, setSortKey] = useState('title')
+  const [selectedBook, setSelectedBook] = useState(null)
   const visibleBooks = books
     .filter((book) => book.title.toLowerCase().includes(query.toLowerCase()) && book.price <= maxPrice)
     .toSorted(SORTS[sortKey].compare)
@@ -67,25 +69,48 @@ function Books() {
 
       <p className="text-secondary">{visibleBooks.length} libri trovati</p>
 
-      <Row xs={1} sm={2} md={3} lg={4} className="g-3">
-        {visibleBooks.map((book) => (
-          <Col key={book.asin}>
-            <Card className="h-100">
-              <Card.Img
-                variant="top"
-                src={book.img}
-                alt={book.title}
-                width="300"
-                height="450"
-                className="object-fit-cover"
-              />
-              <Card.Body>
-                <Card.Title className="fs-6 fw-normal">{book.title}</Card.Title>
-                <Card.Text>{PRICE_FORMAT.format(book.price)}</Card.Text>
-              </Card.Body>
-            </Card>
-          </Col>
-        ))}
+      <Row className="g-3">
+        {/* Griglia: stretched-link rende cliccabile tutta la card, anche da tastiera */}
+        <Col md={8}>
+          <Row xs={1} sm={2} lg={3} className="g-3">
+            {visibleBooks.map((book) => (
+              <Col key={book.asin}>
+                <Card className={book === selectedBook ? 'h-100 border-danger border-2' : 'h-100'}>
+                  <Card.Img
+                    variant="top"
+                    src={book.img}
+                    alt={book.title}
+                    width="300"
+                    height="450"
+                    className="object-fit-cover"
+                  />
+                  <Card.Body>
+                    <Card.Title className="fs-6 fw-normal">
+                      <Button
+                        variant="link"
+                        className="stretched-link p-0 text-reset text-decoration-none text-start"
+                        onClick={() => setSelectedBook(book)}
+                      >
+                        {book.title}
+                      </Button>
+                    </Card.Title>
+                    <Card.Text>{PRICE_FORMAT.format(book.price)}</Card.Text>
+                  </Card.Body>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        </Col>
+
+        {/* Pannello commenti: sopra la griglia sul telefono, a destra e fisso mentre si scorre da 768 px */}
+        <Col as="aside" md={4} className="order-first order-md-last align-self-start sticky-md-top" style={{ top: '1rem' }}>
+          {/* key: a ogni libro il pannello riparte con lo stato vuoto */}
+          {selectedBook ? (
+            <Comments key={selectedBook.asin} book={selectedBook} />
+          ) : (
+            <p className="text-secondary">Clicca un libro per vederne i commenti.</p>
+          )}
+        </Col>
       </Row>
     </>
   )
